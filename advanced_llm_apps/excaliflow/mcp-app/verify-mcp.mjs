@@ -10,6 +10,8 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { EXTENSION_ID, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const verifyServerEntry = process.env.EXCALIFLOW_VERIFY_SERVER_ENTRY;
+const serverEntry = verifyServerEntry ? path.resolve(verifyServerEntry) : path.join(__dirname, 'server.mjs');
 const tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'excaliflow-mcp-test-'));
 
 async function verifyCompactAppResults() {
@@ -17,8 +19,8 @@ async function verifyCompactAppResults() {
     capabilities: { extensions: { [EXTENSION_ID]: { mimeTypes: [RESOURCE_MIME_TYPE] } } }
   });
   const transport = new StdioClientTransport({
-    command: 'node',
-    args: [path.join(__dirname, 'server.mjs'), `--data_dir=${tmpDataDir}`],
+    command: process.execPath,
+    args: [serverEntry, `--data_dir=${tmpDataDir}`],
     stderr: 'pipe'
   });
   await client.connect(transport);
@@ -97,8 +99,8 @@ async function verifyCompactAppResults() {
 async function run() {
   console.log('--- ExcaliFlow MCP App End-to-End Verification ---');
   const transport = new StdioClientTransport({
-    command: 'node',
-    args: [path.join(__dirname, 'server.mjs'), `--data_dir=${tmpDataDir}`],
+    command: process.execPath,
+    args: [serverEntry, `--data_dir=${tmpDataDir}`],
     stderr: 'pipe'
   });
 

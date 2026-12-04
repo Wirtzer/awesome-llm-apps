@@ -1,13 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import * as esbuild from 'esbuild';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootHtmlPath = path.resolve(__dirname, '..', 'index.html');
 const bridgeSrcPath = path.resolve(__dirname, 'mcp-bridge.mjs');
-const outDir = path.resolve(__dirname, 'dist');
-const outHtmlPath = path.resolve(outDir, 'excaliflow-mcp-app.html');
+const defaultOutDir = path.resolve(__dirname, 'dist');
 
 const MCP_EXTRA_CSS = `
     /* Antigravity MCP App Inline Auto-Sizing (prevents 150px fixed-canvas collapse) */
@@ -249,15 +248,17 @@ const MCP_EXTRA_CSS = `
     }
 `;
 
-async function build() {
+export async function buildApp(outDir = defaultOutDir) {
   const result = await esbuild.build({
+    absWorkingDir: __dirname,
     entryPoints: [bridgeSrcPath],
     bundle: true,
     format: 'iife',
     minify: true,
     write: false,
     platform: 'browser',
-    target: ['es2022']
+    target: ['es2022'],
+    metafile: true
   });
 
   const bridgeJs = result.outputFiles[0].text.replace(/<\/script>/gi, '<\\/script>');
@@ -301,12 +302,16 @@ async function build() {
   }
 
   fs.mkdirSync(outDir, { recursive: true });
+  const outHtmlPath = path.join(outDir, 'excaliflow-mcp-app.html');
   fs.writeFileSync(outHtmlPath, html, 'utf8');
   const kb = (byteLen / 1024).toFixed(1);
   console.log(`Built ${outHtmlPath} (${kb} KiB)`);
+  return result.metafile;
 }
 
-build().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+  buildApp().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}

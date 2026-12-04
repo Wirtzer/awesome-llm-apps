@@ -57,6 +57,28 @@ Merge the `"excaliflow"` entry into your client's existing `"mcpServers"` config
 
 > **Antigravity shortcut:** Instead of editing JSON, run `npm run install-antigravity` to auto-install the plugin into `~/.gemini/config/plugins/excaliflow/` (no restart needed; also enables the live side pane and left sidebar). Remove anytime with `npm run uninstall-antigravity`.
 
+#### Build and use the portable Node runtime
+
+From the source checkout's `mcp-app/` directory, run `npm ci` followed by `npm run pack:runtime`. The build writes the complete MCP server, both browser assets, and license notices to `dist/node-runtime/`.
+
+Copy the entire `node-runtime/` folder to a permanent location. With Node.js installed, you can run the copy on its own. Add the server below to your client's `mcpServers` config and replace the paths with your own.
+
+```json
+{
+  "mcpServers": {
+    "excaliflow": {
+      "command": "/path/to/node",
+      "args": [
+        "/path/to/node-runtime/mcp-app/server.mjs",
+        "--data_dir=/path/to/excaliflow-data"
+      ]
+    }
+  }
+}
+```
+
+To reuse existing diagrams, set `--data_dir` or `EXCALIFLOW_DATA_DIR` to the existing data directory that contains `diagrams/`. The default for the portable copy is `node-runtime/mcp-app/.data/diagrams`. Use an external data directory to keep your diagrams available across runtime upgrades.
+
 **Try asking your agent:**
 - *"Draw an animated RAG pipeline in ExcaliFlow and pulse a query from User."*
 - *"Patch the diagram to add a Redis cache and a reranker."*
@@ -161,6 +183,7 @@ excaliflow/
     ├── server.mjs                    Stdio MCP server + localhost two-way studio bridge
     ├── mcp-bridge.mjs                MCP Apps UI bridge (auto-sync, inline/fullscreen/pane modes)
     ├── build-app.mjs                 Single-file bundler (inlines ../index.html + bridge + Excalifont)
+    ├── pack-runtime.mjs              Portable Node runtime builder
     ├── verify-mcp.mjs                MCP protocol, layout geometry & regression test suite
     ├── package.json                  MCP scripts (`build`, `verify`, `print-config`, `install-antigravity`)
     ├── assets/
@@ -192,6 +215,12 @@ npm test
 # Rebuild MCP bundle + run MCP protocol, layout geometry & regression checks
 cd mcp-app
 npm run build && npm run verify
+```
+
+To verify a portable copy from the `mcp-app/` source directory, set `EXCALIFLOW_VERIFY_SERVER_ENTRY` to its server entry point. The verifier still checks the source checkout's Antigravity installer in temporary plugin storage.
+
+```sh
+EXCALIFLOW_VERIFY_SERVER_ENTRY=/path/to/node-runtime/mcp-app/server.mjs npm run verify
 ```
 
 Code is licensed under [Apache-2.0](../../LICENSE). The bundled Excalifont is distributed under the [SIL Open Font License 1.1](mcp-app/assets/Excalifont-OFL.txt). Original ExcaliFlow code and assets are credited to the [upstream project](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/b3b6915e897d44f2721144ba325d317938eb8cc0/advanced_llm_apps/excaliflow).

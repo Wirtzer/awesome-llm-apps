@@ -24,11 +24,13 @@ The tokenizer counts the exact compact JSON captured from the local protocol and
 
 ## Reproduce
 
-Run the commands from the candidate's `mcp-app` directory. Have Chrome, Node, npm and Python available. Use a fresh upstream copy for the baseline.
+Run the commands from the candidate's `mcp-app` directory. Have Chrome, Node, npm and Python available. The fetch step makes the pinned baseline available even in a shallow clone.
 
 ```sh
 upstream=$(mktemp -d)
-git archive b3b6915e897d44f2721144ba325d317938eb8cc0 advanced_llm_apps/excaliflow | tar -x -C "$upstream"
+baseline_ref=b3b6915e897d44f2721144ba325d317938eb8cc0
+git fetch --depth 1 https://github.com/Shubhamsaboo/awesome-llm-apps.git "$baseline_ref"
+git archive "$baseline_ref" advanced_llm_apps/excaliflow | tar -x -C "$upstream"
 baseline="$upstream/advanced_llm_apps/excaliflow/mcp-app"
 (cd "$baseline" && npm ci)
 npm ci

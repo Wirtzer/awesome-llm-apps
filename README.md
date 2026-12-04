@@ -28,7 +28,7 @@ This fork reduces the model context used by ExcaliFlow’s MCP tools and keeps t
 | Six-node retrieval pipeline | 4,794 | 3,129 | 34.7% |
 | Eighteen-node order processing | 5,876 | 3,923 | 33.2% |
 
-Counts use OpenAI’s `o200k_base` tokenizer for one tool catalog, four text results, and the latest canvas update. With structured tool results included, the result messages alone used 89–93% fewer tokens. These are measured payload counts. Provider usage depends on the host.
+We tokenized the captured MCP payloads offline with OpenAI’s `o200k_base`. The table covers one tool catalog, four text results, and the latest canvas update in each workflow. Counting `structuredContent` alongside text yields 89–93% fewer tokens for the four result messages alone. A live API bill also reflects user prompts, chat history, host formatting, the model, and caching.
 
 [See changes from the tested upstream commit](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Reproduce the A/B tests](advanced_llm_apps/excaliflow/mcp-app/CONTEXT-BENCHMARK.md) · [Standalone ExcaliFlow](https://github.com/Wirtzer/excaliflow-compact)
 

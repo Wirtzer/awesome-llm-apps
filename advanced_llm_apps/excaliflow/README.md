@@ -20,7 +20,7 @@ Alex Wirtzer's standalone adaptation of [the original ExcaliFlow](https://github
 | Live edit context | Edge entries repeat their endpoint labels | Compact entries retain IDs, topology, zones, selected items and position and style hints |
 | Canvas | Hand-drawn browser editor and exports | Same `index.html`, byte for byte |
 
-Five paired Chrome runs drew, patched, pulsed, reopened and saved six-node and eighteen-node diagrams on both versions. With OpenAI's `o200k_base` tokenizer, one catalog, four text results and one canvas update used **33–35% fewer tokens**. For hosts that also expose structured results, those results alone used **89–93% fewer tokens**. These are offline payload counts. The host determines provider usage.
+Five paired Chrome runs drew, patched, pulsed, reopened and saved six-node and eighteen-node diagrams on both versions. With OpenAI's `o200k_base` tokenizer, one catalog, four text results and one canvas update used **33–35% fewer tokens**. Counting `structuredContent` alongside text yielded **89–93% fewer tokens across the four result messages alone**. We tokenized the captured payloads offline. A live API bill also reflects user prompts, chat history, host formatting, the model, and caching.
 
 [See the code comparison](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Read and reproduce the A/B benchmark](mcp-app/CONTEXT-BENCHMARK.md) · [Standalone repo](https://github.com/Wirtzer/excaliflow-compact)
 

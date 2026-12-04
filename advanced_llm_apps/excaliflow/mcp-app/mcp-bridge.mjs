@@ -1,3 +1,4 @@
+// Modified for ExcaliFlow Compact. Compact model context and scene metadata support.
 import {
   App,
   applyDocumentTheme,

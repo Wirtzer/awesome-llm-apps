@@ -21,6 +21,10 @@ Works with Claude, Gemini, GPT, DeepSeek, Llama, Qwen and other open-source mode
 
 ## ExcaliFlow A/B results in this fork
 
+ExcaliFlow puts an editable diagram in a compatible MCP Apps conversation. The portable Node build includes both the in-chat canvas and the optional standalone editor.
+
+[Run the in-chat demo](advanced_llm_apps/excaliflow/README.md#run-the-demo-in-chat) · [Download the Node bundle](https://github.com/Wirtzer/awesome-llm-apps/releases/download/excaliflow-node-runtime-v1.2.0/excaliflow-node-runtime.tar.gz) · [Final Node vs. Rust A/B](advanced_llm_apps/excaliflow/README.md#final-runtime-ab)
+
 This fork reduces the model context used by ExcaliFlow’s MCP tools and keeps the original browser canvas. Five paired Chrome runs completed the same draw, patch, pulse, reopen, and save sequence on both versions.
 
 | Diagram | Original | This fork | Fewer tokens |

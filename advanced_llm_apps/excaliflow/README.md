@@ -1,13 +1,6 @@
 # ExcaliFlow Compact
 
-**Hand-drawn system diagrams with live animated data flows** — available in two ways from the same single-file engine:
-
-1. **Interactive MCP App** for any client that supports the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) (`ui://`) UI spec (such as **Claude**, **ChatGPT**, **Antigravity**, **VS Code**, and other MCP Apps–compatible clients).
-2. **Zero-dependency Standalone Web Studio** running locally in any browser.
-
-Sketch AI agents, RAG pipelines, and microservices with Excalidraw-style hand-drawn shapes, smooth S-curve routing, and live animated arrows — edit diagrams directly in chat with automatic sync, or export crisp 2x PNGs, Animated SVGs, and 60fps WebM videos.
-
----
+ExcaliFlow draws editable system diagrams with live animated flow directly in a compatible MCP Apps chat. You can also open the same saved diagram in the full standalone studio.
 
 ## What changed from upstream
 
@@ -24,69 +17,81 @@ Five paired Chrome runs drew, patched, pulsed, reopened and saved six-node and e
 
 [See the code comparison](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Read and reproduce the A/B benchmark](mcp-app/CONTEXT-BENCHMARK.md) · [Standalone repo](https://github.com/Wirtzer/excaliflow-compact)
 
-## Quick Start
+## Run the demo in chat
 
-Requires **Node.js 18+**.
+Use a desktop chat client that supports both [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) UI and local stdio MCP servers. The canvas appears in the tool result inside the conversation.
 
-### 1. Interactive MCP App (Any MCP Apps Client)
+1. Download the [bundled Node runtime](https://github.com/Wirtzer/awesome-llm-apps/releases/download/excaliflow-node-runtime-v1.2.0/excaliflow-node-runtime.tar.gz) and extract the whole `node-runtime` folder somewhere permanent. Use Node.js 18 or later. The bundle passed verification on Node 22 and 25.
+2. Register `node-runtime/mcp-app/server.mjs` as the local `excaliflow` MCP server. In a trusted Codex workspace, use this example in `.codex/config.toml` and replace the absolute paths.
 
-Works with any client that supports the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) (`ui://`) spec — including **Claude**, **ChatGPT**, **Antigravity**, **VS Code**, and others.
+   ```toml
+   [mcp_servers.excaliflow]
+   command = "/absolute/path/to/node"
+   args = [
+     "/absolute/path/to/node-runtime/mcp-app/server.mjs",
+     "--data_dir=/absolute/path/to/excaliflow-data",
+   ]
+   ```
+
+   For a client that uses JSON, merge this server into its existing `mcpServers` object.
+
+   ```json
+   {
+     "mcpServers": {
+       "excaliflow": {
+         "command": "/absolute/path/to/node",
+         "args": [
+           "/absolute/path/to/node-runtime/mcp-app/server.mjs",
+           "--data_dir=/absolute/path/to/excaliflow-data"
+         ]
+       }
+     }
+   }
+   ```
+
+   If you already have diagrams, point `--data_dir` at your existing data directory, the parent of `diagrams/`. Keep the data directory outside the versioned runtime folder for future upgrades.
+
+3. Open a new **local** chat in that workspace after the host loads the connection. Restart the client if it asks you to. Paste this prompt.
+
+   > Use ExcaliFlow’s `draw_diagram` tool to make a diagram titled “ExcaliFlow in Codex.” Connect these nodes in order: Your request → Codex → Bundled ExcaliFlow → Interactive canvas → Browser studio → Saved diagrams. Also connect Bundled ExcaliFlow directly to Saved diagrams. Pulse from Your request and display the interactive canvas in this chat.
+
+4. Edit a node label in the card or ask ExcaliFlow to rename **Saved diagrams** to **Saved revisions**. Reopen the saved diagram to check the edit. Use **Open in ExcaliFlow** when you want the larger browser studio and your host offers that button.
+
+If you see text results alone, check whether your chat host renders MCP Apps resources for local servers. You can check the server connection in Codex with `/mcp`. The browser studio is a separate editor for the same diagram when opened from the live MCP server.
+
+### Build the bundle from source
 
 ```sh
 git clone --depth 1 https://github.com/Wirtzer/awesome-llm-apps.git
 cd awesome-llm-apps/advanced_llm_apps/excaliflow/mcp-app
 npm ci
-npm run print-config
+npm run pack:runtime
 ```
 
-- `npm install` automatically builds the self-contained offline MCP App bundle (`dist/excaliflow-mcp-app.html`).
-- `npm run print-config` prints a ready-to-paste JSON snippet using your exact local paths and Node runtime (works on macOS, Linux, Windows, and with `nvm` / `fnm` / `volta`):
+The build writes `dist/node-runtime/` with the server, both canvas assets, and license notices. Use that folder in the same setup above. End users need Node and the extracted bundle.
 
-```json
-{
-  "mcpServers": {
-    "excaliflow": {
-      "command": "/path/to/node",
-      "args": ["/path/to/awesome-llm-apps/advanced_llm_apps/excaliflow/mcp-app/server.mjs"]
-    }
-  }
-}
-```
+> For the original Antigravity plugin installation from source, use `npm run install-antigravity`. It installs the app into `~/.gemini/config/plugins/excaliflow/`.
 
-Merge the `"excaliflow"` entry into your client's existing `"mcpServers"` config (or paste the whole block if empty), then restart your client. Keep the cloned folder in place (or re-run `npm run print-config` if you move it).
+## Final runtime A/B
 
-> **Antigravity shortcut:** Instead of editing JSON, run `npm run install-antigravity` to auto-install the plugin into `~/.gemini/config/plugins/excaliflow/` (no restart needed; also enables the live side pane and left sidebar). Remove anytime with `npm run uninstall-antigravity`.
+The selected bundled Node runtime and the Rust + QuickJS prototype ran the same diagram logic and returned byte-identical canvas assets. The comparison used 30 paired process runs and 10 paired Chrome workflows on one Apple Silicon Mac. Times and sampled memory below are medians.
 
-#### Build and use the portable Node runtime
+| Measurement | Bundled Node | Rust + QuickJS |
+| --- | ---: | ---: |
+| Startup to MCP ready | 116 ms | 12 ms |
+| Startup to hydrated browser canvas | 299 ms | 192 ms |
+| Installed app files | 1.67 MiB | 6.51 MiB |
+| Server RSS after the browser workflow | 90.6 MiB | 13.8 MiB |
+| Warm draw tool call | 0.62 ms | 2.43 ms |
+| Warm patch tool call | 0.65 ms | 1.94 ms |
+| Canvas edit to save and context acknowledgment | 549 ms | 552 ms |
+| Standalone rename to saved revision | 602 ms | 605 ms |
+| Focus refresh from in-chat canvas to standalone | 12.0 ms | 10.9 ms |
+| Focus refresh from standalone to in-chat canvas | 22.5 ms | 19.9 ms |
 
-From the source checkout's `mcp-app/` directory, run `npm ci` followed by `npm run pack:runtime`. The build writes the complete MCP server, both browser assets, and license notices to `dist/node-runtime/`.
+Both passed the 12-case suite and equivalent draw, edit, save, clean restart, and two-way browser synchronization checks. Startup measures the local MCP process with Chrome already running. RSS describes the server process. The size comparison counts the app files and notices. Node uses a separately installed runtime. Rust embeds its JavaScript engine. Bundled Node is the default package in this fork.
 
-Copy the entire `node-runtime/` folder to a permanent location. With Node.js installed, you can run the copy on its own. Add the server below to your client's `mcpServers` config and replace the paths with your own.
-
-```json
-{
-  "mcpServers": {
-    "excaliflow": {
-      "command": "/path/to/node",
-      "args": [
-        "/path/to/node-runtime/mcp-app/server.mjs",
-        "--data_dir=/path/to/excaliflow-data"
-      ]
-    }
-  }
-}
-```
-
-To reuse existing diagrams, set `--data_dir` or `EXCALIFLOW_DATA_DIR` to the existing data directory that contains `diagrams/`. The default for the portable copy is `node-runtime/mcp-app/.data/diagrams`. Use an external data directory to keep your diagrams available across runtime upgrades.
-
-**Try asking your agent:**
-- *"Draw an animated RAG pipeline in ExcaliFlow and pulse a query from User."*
-- *"Patch the diagram to add a Redis cache and a reranker."*
-- *"Pulse the data flow starting from the API Gateway."*
-
----
-
-### 2. Standalone Web Studio (Zero Dependencies)
+## Optional standalone browser studio
 
 No `npm install` required:
 
@@ -111,7 +116,7 @@ $env:GEMINI_API_KEY="your-key"; npm start
 
 ## Using the MCP App
 
-Once connected, your AI agent gets four diagramming tools and renders an interactive canvas directly inside the conversation:
+Once connected, your AI agent gets four diagramming tools. A host with MCP Apps support renders the linked canvas directly inside the conversation.
 
 | Tool | What it does |
 | --- | --- |
@@ -122,8 +127,8 @@ Once connected, your AI agent gets four diagramming tools and renders an interac
 
 ### Always Editable, Auto-Synced
 - **Edit directly in chat:** Drag shapes, double-click any label to rename it, or sketch new nodes right inside the interactive card — no manual "Edit" or "Sync" button needed.
-- **Automatic chat sync:** Canvas edits auto-save and attach back to the conversation context so your next message (*"refactor the two boxes I just moved"*) immediately knows what you changed.
-- **1-click full studio:** Click **Open in ExcaliFlow** on any diagram card to pop it out into a full browser tab with live two-way sync.
+- **Automatic chat sync:** Canvas edits auto-save. On hosts supporting MCP Apps context updates, the latest diagram summary is available to your next chat turn.
+- **1-click full studio:** When your host offers **Open in ExcaliFlow**, use it to open the same diagram in the browser studio. Both views save to the same server store.
 
 ### Where Are Diagrams Saved?
 - **MCP App:** Saved in `mcp-app/.data/diagrams` by default (gitignored). Pass `"--data_dir=/your/path"` in `args` or set `EXCALIFLOW_DATA_DIR` to store them elsewhere (plugin installs such as Antigravity store them in managed plugin data, preserved across updates and uninstalls).

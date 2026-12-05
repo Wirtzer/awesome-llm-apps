@@ -12,16 +12,33 @@ Alex Wirtzer's standalone adaptation of [the original ExcaliFlow](https://github
 | Tool results | Scene data usually travels in `structuredContent` | Negotiated MCP Apps hosts receive the full scene in view metadata and a compact model summary. The canvas can fetch the scene through its existing app-only tool if the host strips metadata. |
 | Live edit context | Edge entries repeat their endpoint labels | Compact entries retain IDs, topology, zones, selected items and position and style hints |
 | Canvas | Hand-drawn browser editor and exports | Same `index.html`, byte for byte |
+| Diagram input | Structured nodes, edges, and zones | Structured input or Mermaid flowchart text. Both produce editable diagrams with animated arrows. |
 
 Five paired Chrome runs drew, patched, pulsed, reopened and saved six-node and eighteen-node diagrams on both versions. With OpenAI's `o200k_base` tokenizer, one catalog, four text results and one canvas update used **33–35% fewer tokens**. Counting `structuredContent` alongside text yielded **89–93% fewer tokens across the four result messages alone**. We tokenized the captured payloads offline. A live API bill also reflects user prompts, chat history, host formatting, the model, and caching.
 
 [See the code comparison](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Read and reproduce the A/B benchmark](mcp-app/CONTEXT-BENCHMARK.md) · [Standalone repo](https://github.com/Wirtzer/excaliflow-compact)
 
+## Mermaid input A/B
+
+The same four diagrams used **32.8% fewer tool-argument tokens** when described in Mermaid. Both inputs included the same node IDs, edge IDs, labels, layout direction, and groups.
+
+| Diagram | Structured JSON | Mermaid | Reduction |
+| --- | ---: | ---: | ---: |
+| Two-step handoff | 61 | 46 | 24.6% |
+| Approval branch | 161 | 103 | 36.0% |
+| Retrieval pipeline | 187 | 126 | 32.6% |
+| Order processing | 477 | 320 | 32.9% |
+| **Total** | **886** | **595** | **32.8%** |
+
+These are offline `o200k_base` counts of serialized tool arguments. Draw responses matched across both inputs. Counting the arguments and those responses together, the total was 1,791 versus 1,500 tokens, a **16.2% reduction**. The `cl100k_base` cross-check gave a 31.5% reduction for arguments. Provider usage also depends on what the host forwards, conversation context, and caching.
+
+All four pairs produced the same initial scene and passed animation, edit, save, and reopen checks in a Chrome MCP Apps test host. The two input formats use ExcaliFlow's existing canvas. [Recount the fixture inputs](mcp-app/CONTEXT-BENCHMARK.md#mermaid-input-ab).
+
 ## Run the demo in chat
 
 Use a desktop chat client that supports both [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) UI and local stdio MCP servers. The canvas appears in the tool result inside the conversation.
 
-1. Download the [bundled Node runtime](https://github.com/Wirtzer/awesome-llm-apps/releases/download/excaliflow-node-runtime-v1.2.0/excaliflow-node-runtime.tar.gz) and extract the whole `node-runtime` folder somewhere permanent. Use Node.js 18 or later. The bundle passed verification on Node 22 and 25.
+1. [Build the bundle from this fork](#build-the-bundle-from-source) with Node.js 18 or later. Use the resulting `mcp-app/dist/node-runtime` folder.
 2. Register `node-runtime/mcp-app/server.mjs` as the local `excaliflow` MCP server. In a trusted Codex workspace, use this example in `.codex/config.toml` and replace the absolute paths.
 
    ```toml
@@ -51,11 +68,22 @@ Use a desktop chat client that supports both [MCP Apps](https://github.com/model
 
    If you already have diagrams, point `--data_dir` at your existing data directory, the parent of `diagrams/`. Keep the data directory outside the versioned runtime folder for future upgrades.
 
-3. Open a new **local** chat in that workspace after the host loads the connection. Restart the client if it asks you to. Paste this prompt.
+3. Open a new **local** chat in that workspace after the host loads the connection. Paste this prompt.
 
-   > Use ExcaliFlow’s `draw_diagram` tool to make a diagram titled “ExcaliFlow in Codex.” Connect these nodes in order: Your request → Codex → Bundled ExcaliFlow → Interactive canvas → Browser studio → Saved diagrams. Also connect Bundled ExcaliFlow directly to Saved diagrams. Pulse from Your request and display the interactive canvas in this chat.
+   ```text
+   Use ExcaliFlow's draw_diagram tool with the mermaid argument below.
+   Title it "Mermaid to animated canvas". Use pulses and start a pulse at source.
+   Show the editable diagram in this chat.
 
-4. Edit a node label in the card or ask ExcaliFlow to rename **Saved diagrams** to **Saved revisions**. Reopen the saved diagram to check the edit. Use **Open in ExcaliFlow** when you want the larger browser studio and your host offers that button.
+   flowchart TB
+     source(("Mermaid source")) --> convert["ExcaliFlow builds the diagram"]
+     convert --> decide{"Edit needed?"}
+     decide -.-> edit["Edit in chat"]
+     decide --> save["Saved diagram"]
+     edit --> save
+   ```
+
+4. Watch the pulse start at **Mermaid source**. Click **Edit** beside the zoom controls, double-click **Saved diagram**, and change the label to **Saved revision**. Click **Done**, then ask ExcaliFlow to reopen the diagram to check that the label was saved.
 
 If you see text results alone, check whether your chat host renders MCP Apps resources for local servers. You can check the server connection in Codex with `/mcp`. The browser studio is a separate editor for the same diagram when opened from the live MCP server.
 
@@ -68,7 +96,7 @@ npm ci
 npm run pack:runtime
 ```
 
-The build writes `dist/node-runtime/` with the server, both canvas assets, and license notices. Use that folder in the same setup above. End users need Node and the extracted bundle.
+The build writes `dist/node-runtime/` with the server, both canvas assets, and license notices. Register the full path to `dist/node-runtime/mcp-app/server.mjs` in the setup above.
 
 > For the original Antigravity plugin installation from source, use `npm run install-antigravity`. It installs the app into `~/.gemini/config/plugins/excaliflow/`.
 

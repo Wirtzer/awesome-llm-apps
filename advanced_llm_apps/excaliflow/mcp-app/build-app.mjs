@@ -62,8 +62,9 @@ const MCP_EXTRA_CSS = `
       padding: 4px 6px;
     }
     body.mcp-app-mode #zoomPill {
-      bottom: 58px;
+      top: 76px;
       right: 12px;
+      bottom: auto;
     }
     .mcp-sync-badge {
       display: inline-flex;
@@ -194,7 +195,6 @@ const MCP_EXTRA_CSS = `
       to { transform: rotate(360deg); }
     }
 
-    /* Gallery-Grade Always-Editable Inline Chat Card Mode */
     #mcpInlineToolDock {
       display: none;
     }
@@ -227,6 +227,21 @@ const MCP_EXTRA_CSS = `
         display: none;
       }
     }
+    @media (max-width: 400px) {
+      body.mcp-inline-compact #mcpInlineToolDock {
+        bottom: 58px;
+      }
+    }
+    body.mcp-view-mode #mcpInlineToolDock,
+    body.mcp-view-mode #mcpFlowToggleBtn,
+    body.mcp-view-mode #mcpInlineHeader .v-divider,
+    body.mcp-view-mode #topHeaderBar,
+    body.mcp-view-mode #leftSidebar,
+    body.mcp-view-mode #bottomCanvasDock,
+    body.mcp-view-mode #bottomLeftBar,
+    body.mcp-view-mode #quickHud,
+    body.mcp-view-mode #inlineEditorWrap,
+    body.mcp-view-mode #mcpActionBar,
     body.mcp-inline-compact #topHeaderBar,
     body.mcp-inline-compact #leftSidebar,
     body.mcp-inline-compact #bottomCanvasDock,

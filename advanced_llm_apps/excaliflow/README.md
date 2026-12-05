@@ -2,6 +2,12 @@
 
 ExcaliFlow draws editable system diagrams with live animated flow directly in a compatible MCP Apps chat. You can also open the same saved diagram in the full standalone studio.
 
+Mermaid used **33% fewer tool-argument tokens** in our four-diagram offline A/B (886 → 595).
+
+![ExcaliFlow chat demo showing animated arrows, Edit, a label change, and the saved revision](assets/excaliflow-mermaid-chat.gif)
+
+[Run the chat demo](#run-the-demo-in-chat) · [See the A/B results](#mermaid-input-ab)
+
 ## What changed from upstream
 
 Alex Wirtzer's standalone adaptation of [the original ExcaliFlow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/b3b6915e897d44f2721144ba325d317938eb8cc0/advanced_llm_apps/excaliflow) uses less model context for the same canvas. The original source and the optimized version are both in this fork’s Git history.

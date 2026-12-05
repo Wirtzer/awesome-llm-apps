@@ -120,7 +120,7 @@ Once connected, your AI agent gets four diagramming tools. A host with MCP Apps 
 
 | Tool | What it does |
 | --- | --- |
-| `draw_diagram` | Creates a complete diagram from nodes, edges, and optional group zones with automatic layout, collision-free routing, and centered framing. |
+| `draw_diagram` | Creates a diagram from structured nodes, edges, and zones or a Mermaid flowchart. Both inputs use the same automatic layout and editable canvas. |
 | `patch_diagram` | Incrementally adds, updates, or removes nodes, edges, and zones on an existing diagram without redrawing from scratch. |
 | `pulse_flow` | Fires a live causal data pulse starting from any node so you can watch how a request or event propagates through the system. |
 | `open_excaliflow` | Opens the interactive studio canvas (or reloads any saved diagram by ID). |
@@ -129,6 +129,20 @@ Once connected, your AI agent gets four diagramming tools. A host with MCP Apps 
 - **View and edit in chat:** The card opens with drawing tools hidden. Pan or zoom to inspect the diagram. Choose **Edit** to drag shapes, rename labels, or sketch new nodes. Choose **Done** to return to the clean view.
 - **Automatic chat sync:** Canvas edits auto-save. On hosts supporting MCP Apps context updates, the latest diagram summary is available to your next chat turn.
 - **1-click full studio:** When your host offers **Open in ExcaliFlow**, use it to open the same diagram in the browser studio. Both views save to the same server store.
+
+### Draw a Mermaid flowchart
+
+Pass the flowchart text in the `mermaid` field of `draw_diagram`. For example, ask Codex to draw this with ExcaliFlow and pulse from `request`.
+
+```mermaid
+flowchart TB
+  request(("Your request")) --> route{"Ready?"}
+  route --> save["Saved diagram"]
+  route -.-> edit["Edit in chat"]
+  edit --> save
+```
+
+The Mermaid input supports left-to-right and top-to-bottom flowcharts with plain-text labels, rectangles, round nodes, diamonds, solid and dotted arrows, and flat groups. Use structured graph input for precise styling and positions. Optional `title`, `flowMode`, and `pulseNodeIds` work with either input.
 
 ### Where Are Diagrams Saved?
 - **MCP App:** Saved in `mcp-app/.data/diagrams` by default (gitignored). Pass `"--data_dir=/your/path"` in `args` or set `EXCALIFLOW_DATA_DIR` to store them elsewhere (plugin installs such as Antigravity store them in managed plugin data, preserved across updates and uninstalls).
@@ -229,6 +243,7 @@ EXCALIFLOW_VERIFY_SERVER_ENTRY=/path/to/node-runtime/mcp-app/server.mjs npm run 
 
 # With Chrome and Playwright installed, verify the packaged chat canvas in both inline layouts
 node benchmark-context.mjs --verify-chat-view /path/to/node-runtime/mcp-app
+node benchmark-context.mjs --verify-mermaid /path/to/node-runtime/mcp-app
 ```
 
 Code is licensed under [Apache-2.0](../../LICENSE). The bundled Excalifont is distributed under the [SIL Open Font License 1.1](mcp-app/assets/Excalifont-OFL.txt). Original ExcaliFlow code and assets are credited to the [upstream project](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/b3b6915e897d44f2721144ba325d317938eb8cc0/advanced_llm_apps/excaliflow).

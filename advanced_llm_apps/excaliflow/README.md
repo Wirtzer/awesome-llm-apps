@@ -1,18 +1,18 @@
-# ExcaliFlow Compact
+# Efficient ExcaliFlow
 
-ExcaliFlow draws editable system diagrams with live animated flow directly in a compatible MCP Apps chat. You can also open the same saved diagram in the full standalone studio.
+Efficient ExcaliFlow draws editable system diagrams with live animated flow directly in a compatible MCP Apps chat. You can also open the same saved diagram in the full standalone studio.
 
 Mermaid used **33% fewer tool-argument tokens** in our four-diagram offline A/B (886 → 595).
 
-![ExcaliFlow chat demo showing animated arrows, Edit, a label change, and the saved revision](assets/excaliflow-mermaid-chat.gif)
+![Efficient ExcaliFlow chat demo showing animated arrows, Edit, a label change, and the saved revision](assets/excaliflow-mermaid-chat.gif)
 
 [Run the chat demo](#run-the-demo-in-chat) · [See the A/B results](#mermaid-input-ab)
 
 ## What changed from upstream
 
-Alex Wirtzer's standalone adaptation of [the original ExcaliFlow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/b3b6915e897d44f2721144ba325d317938eb8cc0/advanced_llm_apps/excaliflow) uses less model context for the same canvas. The original source and the optimized version are both in this fork’s Git history.
+Alex Wirtzer adapted [the original ExcaliFlow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/b3b6915e897d44f2721144ba325d317938eb8cc0/advanced_llm_apps/excaliflow) to reduce the model context needed for the same canvas. [Shubham Saboo introduced ExcaliFlow in Awesome LLM Apps](https://github.com/Shubhamsaboo/awesome-llm-apps/pull/1241). The original source and the optimized version are both in this fork’s Git history.
 
-| Area | Original ExcaliFlow | ExcaliFlow Compact |
+| Area | Original ExcaliFlow | Efficient ExcaliFlow |
 | --- | --- | --- |
 | Tool definitions | Detailed descriptions and repeated design guidance | Shorter schemas with the same four tools and accepted arguments |
 | Tool results | Scene data usually travels in `structuredContent` | Negotiated MCP Apps hosts receive the full scene in view metadata and a compact model summary. The canvas can fetch the scene through its existing app-only tool if the host strips metadata. |
@@ -22,7 +22,7 @@ Alex Wirtzer's standalone adaptation of [the original ExcaliFlow](https://github
 
 Five paired Chrome runs drew, patched, pulsed, reopened and saved six-node and eighteen-node diagrams on both versions. With OpenAI's `o200k_base` tokenizer, one catalog, four text results and one canvas update used **33–35% fewer tokens**. Counting `structuredContent` alongside text yielded **89–93% fewer tokens across the four result messages alone**. We tokenized the captured payloads offline. A live API bill also reflects user prompts, chat history, host formatting, the model, and caching.
 
-[See the code comparison](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Read and reproduce the A/B benchmark](mcp-app/CONTEXT-BENCHMARK.md) · [Standalone repo](https://github.com/Wirtzer/excaliflow-compact)
+[See the code comparison](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Read and reproduce the A/B benchmark](mcp-app/CONTEXT-BENCHMARK.md) · [Standalone Efficient ExcaliFlow and Expand demo](https://github.com/Wirtzer/efficient-excaliflow)
 
 ## Mermaid input A/B
 
@@ -107,6 +107,8 @@ The build writes `dist/node-runtime/` with the server, both canvas assets, and l
 > For the original Antigravity plugin installation from source, use `npm run install-antigravity`. It installs the app into `~/.gemini/config/plugins/excaliflow/`.
 
 ## Final runtime A/B
+
+In a separate local packaging A/B on an Apple Silicon Mac, median startup to tool discovery fell from 138.4 ms to 115.8 ms after bundling Node, about **16% less time**. The test ran 30 interleaved fresh processes per variant and compared the same full server and canvas before and after bundling.
 
 The selected bundled Node runtime and the Rust + QuickJS prototype ran the same diagram logic and returned byte-identical canvas assets. The comparison used 30 paired process runs and 10 paired Chrome workflows on one Apple Silicon Mac. Times and sampled memory below are medians.
 

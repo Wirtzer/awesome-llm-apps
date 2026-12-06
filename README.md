@@ -19,9 +19,9 @@ Works with Claude, Gemini, GPT, DeepSeek, Llama, Qwen and other open-source mode
 
 </div>
 
-## ExcaliFlow A/B results in this fork
+## Efficient ExcaliFlow A/B results in this fork
 
-ExcaliFlow puts an editable diagram in a compatible MCP Apps conversation. The portable Node build includes both the in-chat canvas and the optional standalone editor.
+Efficient ExcaliFlow puts an editable diagram in a compatible MCP Apps conversation. The portable Node build includes both the in-chat canvas and the optional standalone editor.
 
 [Run the in-chat demo](advanced_llm_apps/excaliflow/README.md#run-the-demo-in-chat) · [Download the Node bundle](https://github.com/Wirtzer/awesome-llm-apps/releases/download/excaliflow-node-runtime-v1.2.0/excaliflow-node-runtime.tar.gz) · [Final Node vs. Rust A/B](advanced_llm_apps/excaliflow/README.md#final-runtime-ab)
 
@@ -34,7 +34,7 @@ This fork reduces the model context used by ExcaliFlow’s MCP tools and keeps t
 
 We tokenized the captured MCP payloads offline with OpenAI’s `o200k_base`. The table covers one tool catalog, four text results, and the latest canvas update in each workflow. Counting `structuredContent` alongside text yields 89–93% fewer tokens for the four result messages alone. A live API bill also reflects user prompts, chat history, host formatting, the model, and caching.
 
-[See changes from the tested upstream commit](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Reproduce the A/B tests](advanced_llm_apps/excaliflow/mcp-app/CONTEXT-BENCHMARK.md) · [Standalone ExcaliFlow](https://github.com/Wirtzer/excaliflow-compact)
+[See changes from the tested upstream commit](https://github.com/Wirtzer/awesome-llm-apps/compare/b3b6915e897d44f2721144ba325d317938eb8cc0...main) · [Reproduce the A/B tests](advanced_llm_apps/excaliflow/mcp-app/CONTEXT-BENCHMARK.md) · [Standalone Efficient ExcaliFlow](https://github.com/Wirtzer/efficient-excaliflow)
 
 <table>
   <tr>
